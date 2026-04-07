@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Robux Generator</title>
+    <!-- Подключаем Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Шрифт, похожий на Builder Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Montserrat', 'sans-serif'],
+                    },
+                    colors: {
+                        // Цвета светлой темы Roblox
+                        roblox: {
+                            bg: '#F2F4F5',
+                            card: '#FFFFFF',
+                            input: '#FFFFFF',
+                            border: '#BDBEBE',
+                            blue: '#00A2FF', // Классический синий цвет кнопок
+                            blueHover: '#008CD9',
+                            green: '#00b06f',
+                            text: '#393B3D',
+                            subtext: '#656668'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @keyframes pulse-text {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        .animate-pulse-text {
+            animation: pulse-text 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        @keyframes scale-in {
+            0% { transform: scale(0); opacity: 0; }
+            80% { transform: scale(1.2); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-scale-in {
+            animation: scale-in 0.5s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-roblox-bg text-roblox-text font-sans min-h-screen flex flex-col items-center justify-center p-4 selection:bg-roblox-blue selection:text-white">
+
+    <!-- Главный контейнер (Карточка) -->
+    <div class="bg-roblox-card w-full max-w-md rounded-lg shadow-xl border border-gray-200 p-8 relative overflow-hidden">
+        
+        <!-- Логотип Roblox (Темный для светлой темы) -->
+        <div class="flex justify-center mb-6">
+            <svg viewBox="0 0 100 100" class="w-20 h-20 drop-shadow-sm">
+                <path d="M22,5 L95,22 L78,95 L5,78 Z" fill="#393b3d"/>
+                <path d="M38,38 L62,43 L57,67 L33,62 Z" fill="#ffffff" id="logo-hole"/>
+            </svg>
+        </div>
+
+        <h1 class="text-2xl font-bold text-center mb-2">Robux Generator</h1>
+        <p class="text-roblox-subtext text-center text-sm mb-8">Get Robux directly to your account</p>
+
+        <!-- Форма ввода (шаг 1) -->
+        <div id="form-step">
+            <div class="space-y-4">
+                <!-- Поле Никнейма -->
+                <div>
+                    <label for="username" class="block text-sm font-semibold mb-1 text-roblox-subtext">Roblox Username</label>
+                    <input type="text" id="username" placeholder="Enter your username" 
+                        class="w-full bg-roblox-input border border-roblox-border rounded-md px-4 py-3 text-roblox-text placeholder-gray-400 focus:outline-none focus:border-roblox-blue focus:ring-1 focus:ring-roblox-blue transition-all">
+                </div>
+
+                <!-- Поле Количества -->
+                <div>
+                    <label for="amount" class="block text-sm font-semibold mb-1 text-roblox-subtext">Amount of Robux</label>
+                    <input type="number" id="amount" placeholder="e.g. 10000" min="1" max="999999999"
+                        class="w-full bg-roblox-input border border-roblox-border rounded-md px-4 py-3 text-roblox-text placeholder-gray-400 focus:outline-none focus:border-roblox-blue focus:ring-1 focus:ring-roblox-blue transition-all">
+                </div>
+            </div>
+
+            <!-- Сообщение об ошибке -->
+            <p id="error-msg" class="text-red-500 text-sm text-center mt-3 hidden font-semibold">Please fill in all fields!</p>
+
+            <!-- Кнопка -->
+            <button id="submit-btn" 
+                class="w-full bg-roblox-blue hover:bg-roblox-blueHover text-white font-bold text-lg rounded-md py-3 mt-6 transition-colors shadow-md active:scale-[0.98]">
+                Get Robux
+            </button>
+        </div>
+
+        <!-- Экран загрузки (шаг 2) -->
+        <div id="loading-step" class="hidden flex flex-col items-center justify-center py-8">
+            <!-- Спиннер -->
+            <svg class="animate-spin h-12 w-12 text-roblox-blue mb-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+            <h2 class="text-xl font-bold mb-2 animate-pulse-text">Please wait...</h2>
+            <p id="loading-text" class="text-roblox-subtext text-center text-sm">Connecting to Roblox servers...</p>
+        </div>
+
+        <!-- Экран успеха (шаг 3) -->
+        <div id="success-step" class="hidden flex flex-col items-center justify-center py-6 text-center">
+            <!-- Зеленая галочка (оставил зеленой, так как успех обычно зеленый) -->
+            <div class="w-20 h-20 bg-roblox-green rounded-full flex items-center justify-center mb-6 animate-scale-in shadow-[0_0_15px_rgba(0,176,111,0.4)]">
+                <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path>
+                </svg>
+            </div>
+            <h2 class="text-2xl font-bold mb-3 text-roblox-green">Success!</h2>
+            <p class="text-roblox-text text-base">
+                <span id="final-amount" class="font-bold text-roblox-green">0</span> Robux have been added to the account <span id="final-username" class="font-bold text-roblox-text">User</span>.
+            </p>
+            <p class="text-roblox-subtext text-sm mt-4">They will appear on your balance within a few minutes.</p>
+            
+            <button onclick="location.reload()" 
+                class="w-full bg-transparent border-2 border-roblox-border hover:bg-gray-50 text-roblox-text font-bold rounded-md py-3 mt-8 transition-colors">
+                Go Back
+            </button>
+        </div>
+
+    </div>
+
+    <!-- Обновленный футер -->
+    <div class="mt-8 text-roblox-subtext text-xs text-center">
+        <p>Not an official Roblox application.</p>
+    </div>
+
+    <script>
+        const formStep = document.getElementById('form-step');
+        const loadingStep = document.getElementById('loading-step');
+        const successStep = document.getElementById('success-step');
+        
+        const usernameInput = document.getElementById('username');
+        const amountInput = document.getElementById('amount');
+        const submitBtn = document.getElementById('submit-btn');
+        const errorMsg = document.getElementById('error-msg');
+        const loadingText = document.getElementById('loading-text');
+
+        const finalUsername = document.getElementById('final-username');
+        const finalAmount = document.getElementById('final-amount');
+
+        submitBtn.addEventListener('click', () => {
+            const username = usernameInput.value.trim();
+            const amount = amountInput.value.trim();
+
+            if (!username || !amount) {
+                errorMsg.classList.remove('hidden');
+                return;
+            }
+
+            errorMsg.classList.add('hidden');
+
+            finalUsername.innerText = username;
+            finalAmount.innerText = parseInt(amount).toLocaleString('en-US');
+
+            formStep.classList.add('hidden');
+            loadingStep.classList.remove('hidden');
+
+            setTimeout(() => {
+                loadingText.innerText = `Searching for user "${username}"...`;
+            }, 1000);
+
+            setTimeout(() => {
+                loadingText.innerText = `User found! Generating ${parseInt(amount).toLocaleString('en-US')} R$...`;
+            }, 3000);
+
+            setTimeout(() => {
+                loadingText.innerText = `Bypassing security and saving balance...`;
+            }, 5500);
+
+            setTimeout(() => {
+                loadingText.innerText = `Operation completed successfully...`;
+            }, 7500);
+
+            setTimeout(() => {
+                loadingStep.classList.add('hidden');
+                successStep.classList.remove('hidden');
+                document.getElementById('logo-hole').setAttribute('fill', '#ffffff');
+            }, 9000);
+        });
+    </script>
+</body>
+</html>
